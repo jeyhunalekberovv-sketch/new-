@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Prototype</title>
+    <!-- Tailwind CSS for quick, clean design -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800">
+
+    <div class="max-w-6xl mx-auto p-6">
+        <header class="flex justify-between items-center mb-8 pb-4 border-b border-gray-200">
+            <h1 class="text-2xl font-bold text-gray-900">Məhsul Paneli</h1>
+            <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">Prototype v1.0</span>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Form: Add Item -->
+            <div class="bg-white p-6 rounded-lg shadow-sm h-fit">
+                <h2 class="text-lg font-semibold mb-4 text-gray-700">Yeni Məhsul Əlavə Et</h2>
+                <form id="itemForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 mb-1">Məhsulun Adı</label>
+                        <input type="text" id="itemName" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Məs. Don, Şalvar">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 mb-1">Qiymət (AZN)</label>
+                        <input type="number" id="itemPrice" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Məs. 45">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 mb-1">Şəkil Linki (URL)</label>
+                        <input type="url" id="itemImage" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="https://example.com/image.jpg">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-md transition duration-200">Əlavə Et</button>
+                </form>
+            </div>
+
+            <!-- List: Display Items -->
+            <div class="lg:col-span-2">
+                <h2 class="text-lg font-semibold mb-4 text-gray-700">Məhsullar</h2>
+                <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <!-- Dynamic items will be injected here -->
+                </div>
+                <div id="emptyState" class="hidden text-center py-12 bg-white rounded-lg border border-dashed border-gray-300 text-gray-500">
+                    Hələ heç bir məhsul əlavə edilməyib.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const itemForm = document.getElementById('itemForm');
+        const itemsGrid = document.getElementById('itemsGrid');
+        const emptyState = document.getElementById('emptyState');
+
+        // Load items from localStorage or initialize empty array
+        let items = JSON.parse(localStorage.getItem('ecommerce_items')) || [];
+
+        // Render everything on load
+        renderItems();
+
+        // Handle Form Submit (Add Item)
+        itemForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const newItem = {
+                id: Date.now().toString(), // unique ID
+                name: document.getElementById('itemName').value,
+                price: document.getElementById('itemPrice').value,
+                image: document.getElementById('itemImage').value
+            };
+
+            items.push(newItem);
+            saveAndRender();
+            itemForm.reset();
+        });
+
+        // Delete Item Function
+        function deleteItem(id) {
+            items = items.filter(item => item.id !== id);
+            saveAndRender();
+        }
+
+        // Save to LocalStorage and Refresh View
+        function saveAndRender() {
+            localStorage.setItem('ecommerce_items', JSON.stringify(items));
+            renderItems();
+        }
+
+        // Render Items to UI
+        function renderItems() {
+            itemsGrid.innerHTML = '';
+            
+            if (items.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-lg shadow-sm overflow-hidden border border-gray-100 flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <div class="h-48 overflow-hidden bg-gray-200">
+                            <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover onerror="this.src='https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=500';">
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg text-gray-900">${item.name}</h3>
+                            <p class="text-xl font-bold text-blue-600 mt-1">${item.price} AZN</p>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-50 border-t border-gray-100">
+                        <button onclick="deleteItem('${item.id}')" class="w-full text-center text-sm font-medium text-red-600 hover:text-red-800 transition duration-150">
+                            Sil
+                        </button>
+                    </div>
+                `;
+                itemsGrid.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
